@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <style>
+        @page { size: A4; margin: 0; }
+        body { font-family: 'Helvetica', sans-serif; margin: 0; padding: 0; color: #2D3748; }
+        .container { padding: 40px; }
+        .header { display: flex; justify-content: space-between; margin-bottom: 60px; }
+        .brand { color: #2D4F1E; }
+        .brand h1 { font-size: 28px; margin: 0; font-weight: 700; letter-spacing: -0.02em; }
+        .brand p { font-size: 12px; margin: 5px 0 0; color: #A3B18A; font-weight: 600; text-transform: uppercase; }
+        
+        .doc-info { text-align: right; }
+        .doc-info h2 { font-size: 48px; margin: 0; color: #E2E8F0; font-weight: 300; text-transform: uppercase; }
+        .doc-info p { font-size: 12px; margin: 5px 0; font-weight: 600; }
+
+        .addresses { display: flex; justify-content: space-between; margin-bottom: 60px; }
+        .address-box { width: 45%; }
+        .address-box h3 { font-size: 10px; text-transform: uppercase; color: #A3B18A; letter-spacing: 0.1em; margin-bottom: 10px; }
+        .address-box p { font-size: 13px; margin: 2px 0; line-height: 1.5; }
+
+        table { border-collapse: collapse; margin-bottom: 40px; width: 100%; }
+        th { text-align: left; font-size: 10px; text-transform: uppercase; color: #A3B18A; padding: 15px 0; border-bottom: 2px solid #F7FAFC; }
+        td { padding: 20px 0; border-bottom: 1px solid #F7FAFC; font-size: 13px; }
+        .text-right { text-align: right; }
+        .text-center { text-align: center; }
+
+        .totals { margin-left: auto; width: 250px; }
+        .total-row { display: flex; justify-content: space-between; padding: 10px 0; font-size: 13px; }
+        .total-row.grand-total { border-top: 2px solid #2D4F1E; margin-top: 10px; padding-top: 15px; font-size: 18px; font-weight: 700; color: #2D4F1E; }
+
+        .footer { position: absolute; bottom: 40px; left: 40px; right: 40px; display: flex; justify-content: space-between; align-items: flex-end; border-top: 1px solid #F7FAFC; padding-top: 20px;}
+        .legal { font-size: 9px; color: #A3B18A; max-width: 300px; line-height: 1.4; }
+        .signature { text-align: right; }
+        .signature p { font-size: 10px; color: #A3B18A; margin-bottom: 10px; }
+        .signature img { height: 60px; mix-blend-mode: multiply; }
+        .signature .name { font-size: 14px; font-weight: 700; color: #2D4F1E; margin-top: 10px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="brand">
+                <h1>{{ profile.company_name }}</h1>
+                <p>{{ profile.activity_type or 'Prestations de Services' }}</p>
+            </div>
+            <div class="doc-info">
+                <h2>{{ doc.type }}</h2>
+                <p>N° {{ doc.type[:3] }}-{{ doc.id }}</p>
+                <p>Date : {{ date }}</p>
+            </div>
+        </div>
+
+        <div class="addresses">
+            <div class="address-box">
+                <h3>Émetteur</h3>
+                <p><strong>{{ profile.full_name }}</strong></p>
+                <p>{{ profile.address | replace('\n', '<br>') | safe }}</p>
+                <p>SIREN : {{ profile.siren }}</p>
+            </div>
+            <div class="address-box">
+                <h3>Destinataire</h3>
+                <p><strong>{{ client_name }}</strong></p>
+                <!-- On pourrait ajouter l'adresse client si on l'a -->
+            </div>
+        </div>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Description</th>
+                    <th class="text-center">Qté / Heures</th>
+                    <th class="text-right">Prix Unitaire</th>
+                    <th class="text-right">Total HT</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>
+                        <strong>{{ description }}</strong><br>
+                        <span style="font-size: 11px; color: #718096;">Prestation de service professionnelle</span>
+                    </td>
+                    <td class="text-center">{{ qty }}</td>
+                    <td class="text-right">{{ "{:,.2f}".format(unit_price) }} €</td>
+                    <td class="text-right"><strong>{{ "{:,.2f}".format(total_amount) }} €</strong></td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div class="totals">
+            <div class="total-row">
+                <span>Total HT</span>
+                <span>{{ "{:,.2f}".format(total_amount) }} €</span>
+            </div>
+            <div class="total-row">
+                <span>TVA (0%)*</span>
+                <span>0.00 €</span>
+            </div>
+            <div class="total-row grand-total">
+                <span>Total TTC</span>
+                <span>{{ "{:,.2f}".format(total_amount) }} €</span>
+            </div>
+        </div>
+
+        <div class="footer">
+            <div class="legal">
+                * TVA non applicable, art. 293 B du CGI.<br>
+                Dispensé d'immatriculation au RCS et au RM.<br>
+                En cas de retard de paiement, une indemnité forfaitaire de 40€ pour frais de recouvrement sera appliquée.
+            </div>
+            <div class="signature">
+                <p>Bon pour accord (Signature et cachet)</p>
+                {% if profile.signature_img %}
+                    <img src="{{ sig_path }}">
+                {% else %}
+                    <div style="height: 60px; font-family: 'Cursive', sans-serif; font-size: 24px; color: #2D4F1E;">{{ profile.signature_text }}</div>
+                {% endif %}
+                <div class="name">{{ profile.full_name }}</div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

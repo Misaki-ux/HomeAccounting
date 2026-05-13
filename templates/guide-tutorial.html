@@ -1,0 +1,43 @@
+<!-- Bloc de légende (à insérer au-dessus du calendrier dans suivi.html) -->
+<div class="organic-card bg-leaf/5 border-dashed border-leaf/30 p-6 mb-8">
+    <!-- Bouton de fermeture -->
+    <button onclick="closeTutorial()" class="absolute top-2 right-4 text-leaf hover:text-forest">×</button>
+    <script>
+    function closeTutorial() {
+        document.getElementById('tutorial-banner').classList.add('hidden');
+        // Optionnel : enregistrer dans le navigateur pour ne plus l'afficher
+        localStorage.setItem('guide_hidden', 'true');
+    }
+
+    // Au chargement, on vérifie si l'utilisateur l'a déjà fermé
+    document.addEventListener('DOMContentLoaded', function() {
+        if (localStorage.getItem('guide_hidden') === 'true') {
+            document.getElementById('tutorial-banner').classList.add('hidden');
+        }
+    });
+    </script>
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+            <h4 class="font-bold text-forest flex items-center gap-2">
+                <span class="animate-pulse">💡</span> Guide de lecture
+            </h4>
+            <p class="text-xs text-earth/70">Comprendre les indicateurs de votre planning</p>
+        </div>
+        
+        <!-- Les Pastilles -->
+        <div class="flex flex-wrap gap-4">
+            <div class="flex items-center gap-2 bg-white px-3 py-2 rounded-full border border-sand">
+                <div class="h-3 w-3 rounded-full bg-amber-400"></div>
+                <span class="text-[10px] font-bold text-earth uppercase">Rendez-vous</span>
+            </div>
+            <div class="flex items-center gap-2 bg-white px-3 py-2 rounded-full border border-sand">
+                <div class="h-3 w-5 rounded-full bg-forest"></div>
+                <span class="text-[10px] font-bold text-earth uppercase">Factures (CA)</span>
+            </div>
+            <div class="flex items-center gap-2 bg-white px-3 py-2 rounded-full border border-sand">
+                <div class="h-3 w-5 rounded-full bg-leaf"></div>
+                <span class="text-[10px] font-bold text-earth uppercase">Devis (Prévu)</span>
+            </div>
+        </div>
+    </div>
+</div>

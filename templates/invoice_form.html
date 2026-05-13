@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="mb-8">
+    <h2 class="text-3xl font-bold tracking-tight">Nouveau Document</h2>
+    <p class="text-slate-400">Générez un devis ou une facture en quelques secondes.</p>
+</div>
+
+<form method="POST" class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+    <!-- Colonne Principale -->
+    <div class="lg:col-span-2 space-y-6">
+        <div class="glass p-8 rounded-3xl space-y-6">
+            <div class="grid grid-cols-2 gap-6">
+                <div class="space-y-2">
+                    <label class="text-sm font-semibold text-slate-300 ml-1">Type de document</label>
+                    <select name="type" class="w-full bg-white/5 border border-white/10 p-4 rounded-2xl focus:ring-2 focus:ring-indigo-500 outline-none transition-all">
+                        <option value="DEVIS">Devis Professionnel</option>
+                        <option value="FACTURE">Facture Finale</option>
+                    </select>
+                </div>
+                <div class="space-y-2">
+                    <label class="text-sm font-semibold text-slate-300 ml-1">Date du document</label>
+                    <input type="date" name="date" value="{{ today }}" class="w-full bg-white/5 border border-white/10 p-4 rounded-2xl focus:ring-2 focus:ring-indigo-500 outline-none transition-all" required>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 pt-4">
+                <div class="space-y-2">
+                    <label class="text-sm font-semibold text-slate-300 ml-1">Client existant</label>
+                    <select id="clientSelector" class="w-full bg-white/5 border border-white/10 p-4 rounded-2xl focus:ring-2 focus:ring-indigo-500 outline-none transition-all" onchange="syncClient()">
+                        <option value="">-- Choisir un client enregistré --</option>
+                        {% for c in clients %}
+                        <option value="{{ c.name }}">{{ c.name }}{% if c.email %} — {{ c.email }}{% endif %}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="space-y-2">
+                    <label class="text-sm font-semibold text-slate-300 ml-1">Nom du client</label>
+                    <input type="text" name="client" id="clientName" placeholder="ex: Jean Dupont" class="w-full bg-white/5 border border-white/10 p-4 rounded-2xl focus:ring-2 focus:ring-indigo-500 outline-none transition-all" required>
+                </div>
+            </div>
+
+            <div class="space-y-2 pt-4">
+                <label class="text-sm font-semibold text-slate-300 ml-1">Prestation principale</label>
+                <select id="serviceSelector" name="service_id" class="w-full bg-white/5 border border-white/10 p-4 rounded-2xl focus:ring-2 focus:ring-indigo-500 outline-none transition-all" onchange="calculate()">
+                    <option value="">-- Sélectionner un service enregistré --</option>
+                    {% for s in services %}
+                    <option value="{{ s.id }}" data-price="{{ s.price }}">{{ s.name }} — {{ s.price }}€</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sidebar de Résumé/Action -->
+    <div class="space-y-6">
+        <div class="glass p-8 rounded-3xl border-t-4 border-indigo-500">
+            <h3 class="text-lg font-bold mb-6 text-indigo-300">Récapitulatif</h3>
+            <div class="space-y-4">
+                <div class="flex justify-between text-sm">
+                    <span class="text-slate-400">Quantité/Heures</span>
+                    <input type="number" id="qty" name="qty" value="1" min="1" class="w-16 bg-white/5 text-right rounded-md border border-white/10" oninput="calculate()">
+                </div>
+                <div class="flex justify-between text-sm">
+                    <span class="text-slate-400">Prix unitaire</span>
+                    <span id="unitPrice" class="font-bold text-slate-300">0,00 €</span>
+                </div>
+                <div class="flex justify-between font-bold text-xl pt-4 border-t border-white/10">
+                    <span>TOTAL HT</span>
+                    <span class="text-indigo-400"><input type="number" step="0.01" name="amount" id="totalAmount" readonly class="bg-transparent text-right w-24 outline-none" value="0.00"> €</span>
+                </div>
+            </div>
+            <button type="submit" class="w-full mt-8 bg-indigo-600 hover:bg-indigo-500 py-4 rounded-2xl font-bold shadow-xl shadow-indigo-500/20 transition-all active:scale-95">
+                Valider & Générer
+            </button>
+        </div>
+        <p class="text-[10px] text-center text-slate-500 uppercase tracking-widest">TVA non applicable (Art. 293B du CGI)</p>
+    </div>
+</form>
+
+<script>
+function syncClient() {
+    const selector = document.getElementById('clientSelector');
+    const clientName = selector.value;
+    if (clientName) {
+        document.getElementById('clientName').value = clientName;
+    }
+}
+
+function calculate() {
+    const sel = document.getElementById('serviceSelector');
+    const price = parseFloat(sel.options[sel.selectedIndex].getAttribute('data-price') || 0);
+    const qty = parseFloat(document.getElementById('qty').value || 0);
+    const total = price * qty;
+    document.getElementById('unitPrice').innerText = price.toFixed(2) + ' €';
+    document.getElementById('totalAmount').value = total.toFixed(2);
+}
+
+window.addEventListener('DOMContentLoaded', calculate);
+</script>
+{% endblock %}

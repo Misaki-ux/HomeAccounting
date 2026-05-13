@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="flex items-center gap-4 mb-10">
+    <a href="/clients" class="p-2 hover:bg-sand rounded-xl transition">←</a>
+    <h1 class="text-4xl font-display font-bold text-earth">{{ client.name }}</h1>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+    <!-- Client Info Card -->
+    <div class="lg:col-span-1 space-y-6">
+        <div class="organic-card p-8 shadow-premium">
+            <h3 class="text-xs uppercase tracking-widest text-leaf font-bold mb-6">Informations de contact</h3>
+            <div class="space-y-4 text-sm">
+                <div>
+                    <p class="text-leaf font-bold text-[10px] uppercase">Email</p>
+                    <p class="text-forest font-medium">{{ client.email or 'N/A' }}</p>
+                </div>
+                <div>
+                    <p class="text-leaf font-bold text-[10px] uppercase">Téléphone</p>
+                    <p class="text-forest font-medium">{{ client.phone or 'N/A' }}</p>
+                </div>
+                <div>
+                    <p class="text-leaf font-bold text-[10px] uppercase">Adresse</p>
+                    <p class="text-forest font-medium">{{ client.address or 'N/A' }}</p>
+                </div>
+                <div>
+                    <p class="text-leaf font-bold text-[10px] uppercase">Catégorie</p>
+                    <span class="inline-block mt-1 px-3 py-1 bg-leaf/10 text-forest rounded-full text-xs font-bold">{{ client.category or 'Particulier' }}</span>
+                </div>
+            </div>
+            
+            <div class="mt-10 pt-6 border-t border-sand">
+                <button class="w-full btn-forest text-sm">Modifier le profil</button>
+            </div>
+        </div>
+
+        <div class="organic-card p-8 shadow-premium bg-premium-gold/5 border-premium-gold/20">
+            <h3 class="text-xs uppercase tracking-widest text-premium-gold font-bold mb-4">Notes Privées</h3>
+            <textarea class="w-full bg-transparent border-none outline-none text-sm text-earth placeholder-premium-gold/40 h-32 resize-none" placeholder="Ajouter une note sur ce client...">{{ client.notes }}</textarea>
+            <button class="text-xs font-bold text-premium-gold hover:underline mt-2">Enregistrer la note</button>
+        </div>
+    </div>
+
+    <!-- History & Documents -->
+    <div class="lg:col-span-2 space-y-6">
+        <div class="organic-card shadow-premium overflow-hidden">
+            <div class="p-6 border-b border-sand flex justify-between items-center bg-white/50">
+                <h3 class="font-display font-bold text-earth text-xl">Historique des documents</h3>
+                <a href="/create" class="text-xs font-bold text-forest hover:underline">+ Nouveau document</a>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full text-left">
+                    <thead class="bg-cream/50 text-leaf text-xs uppercase font-bold">
+                        <tr>
+                            <th class="p-5">Réf</th>
+                            <th class="p-5">Date</th>
+                            <th class="p-5">Statut</th>
+                            <th class="p-5 text-right">Montant</th>
+                            <th class="p-5 text-right">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody class="text-earth">
+                        {% for doc in client.documents %}
+                        <tr class="border-b border-sand/10 hover:bg-cream/30 transition-all">
+                            <td class="p-5 font-bold">{{ doc.type[:3] }}-{{ doc.id }}</td>
+                            <td class="p-5 text-sm">{{ doc.date.strftime('%d/%m/%Y') }}</td>
+                            <td class="p-5">
+                                <form action="/update_status/{{ doc.id }}" method="POST" class="inline">
+                                    <select name="status" onchange="this.form.submit()" class="bg-leaf/10 text-forest text-[10px] font-bold uppercase px-2 py-1 rounded-full outline-none cursor-pointer">
+                                        <option value="Brouillon" {{ 'selected' if doc.status == 'Brouillon' }}>Brouillon</option>
+                                        <option value="Envoyé" {{ 'selected' if doc.status == 'Envoyé' }}>Envoyé</option>
+                                        <option value="Payé" {{ 'selected' if doc.status == 'Payé' }}>Payé</option>
+                                        <option value="Retard" {{ 'selected' if doc.status == 'Retard' }}>Retard</option>
+                                    </select>
+                                </form>
+                            </td>
+                            <td class="p-5 text-right font-bold">{{ "{:,.2f}".format(doc.amount) }} €</td>
+                            <td class="p-5 text-right flex justify-end gap-2">
+                                <a href="/view_pdf/{{ doc.id }}" target="_blank" class="p-2 hover:bg-forest/10 rounded-lg transition-all">👁️</a>
+                                <button class="p-2 hover:bg-forest/10 rounded-lg transition-all">🚀</button>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Mini Stats for Client -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="organic-card p-6 shadow-premium">
+                <p class="text-xs uppercase tracking-widest text-leaf font-bold mb-2">Total Facturé</p>
+                <h2 class="text-2xl font-bold text-forest">
+                    {{ "{:,.2f}".format(client.documents | selectattr('type', 'equalto', 'FACTURE') | map(attribute='amount') | sum) }} €
+                </h2>
+            </div>
+            <div class="organic-card p-6 shadow-premium">
+                <p class="text-xs uppercase tracking-widest text-leaf font-bold mb-2">En attente</p>
+                <h2 class="text-2xl font-bold text-premium-gold">
+                    {{ "{:,.2f}".format(client.documents | selectattr('type', 'equalto', 'FACTURE') | selectattr('status', 'ne', 'Payé') | map(attribute='amount') | sum) }} €
+                </h2>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,167 @@
+{% extends "base.html" %}
+{% block content %}
+<!-- Header avec filtres premium -->
+<div class="flex flex-col xl:flex-row justify-between items-start xl:items-center mb-10 gap-6">
+    <div class="flex items-center gap-6">
+        <div>
+            <h1 class="text-4xl font-display font-bold text-earth italic tracking-tight">Hub de Déclaration</h1>
+            <p class="text-leaf font-medium mt-1">Données consolidées pour {{ noms_mois[month-1] }} {{ year }}.</p>
+        </div>
+
+        <!-- Filtre de Date (Premium Dropdown) -->
+        <div class="flex items-center gap-2 bg-forest p-2 px-4 rounded-2xl shadow-xl border border-white/10">
+            <form id="date-form" action="/timesheet" method="GET" class="flex items-center gap-2">
+                <input type="hidden" name="month" id="month-input" value="{{ month }}">
+                <input type="hidden" name="year" id="year-input" value="{{ year }}">
+
+                <!-- Month Dropdown -->
+                <div class="relative group">
+                    <button type="button" onclick="toggleDropdown('month-list')"
+                        class="text-white font-bold hover:text-premium-gold transition-colors flex items-center gap-2">
+                        {{ noms_mois[month-1] }} <span class="text-[8px] opacity-40">▼</span>
+                    </button>
+                    <div id="month-list"
+                        class="hidden absolute top-full left-0 mt-4 w-48 bg-white rounded-2xl shadow-2xl border border-sand py-2 z-[200]">
+                        {% for m in range(1, 13) %}
+                        <div onclick="selectMonth('{{ m }}')"
+                            class="px-4 py-2 text-sm text-earth hover:bg-forest hover:text-white cursor-pointer transition-colors">
+                            {{ noms_mois[m-1] }}
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <span class="text-white/20">/</span>
+
+                <!-- Year Dropdown -->
+                <div class="relative group">
+                    <button type="button" onclick="toggleDropdown('year-list')"
+                        class="text-white/80 font-medium hover:text-white transition-colors flex items-center gap-2">
+                        {{ year }} <span class="text-[8px] opacity-40">▼</span>
+                    </button>
+                    <div id="year-list"
+                        class="hidden absolute top-full left-0 mt-4 w-32 bg-white rounded-2xl shadow-2xl border border-sand py-2 z-[200]">
+                        {% for y in range(year - 2, year + 3) %}
+                        <div onclick="selectYear('{{ y }}')"
+                            class="px-4 py-2 text-sm text-earth hover:bg-forest hover:text-white cursor-pointer transition-colors">
+                            {{ y }}
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="flex gap-4 items-center">
+        <a href="/export_timesheet?month={{ month }}&year={{ year }}"
+            class="btn-forest px-6 py-3 rounded-xl font-bold flex items-center gap-2 shadow-lg">
+            <span>📥</span> Télécharger .CSV
+        </a>
+        <div class="organic-card px-6 py-3 bg-forest text-white shadow-premium">
+            <p class="text-[10px] font-bold uppercase opacity-60">Total Heures</p>
+            <p class="text-2xl font-black">{{ total_hours }} h</p>
+        </div>
+        <div class="organic-card px-6 py-3 bg-premium-gold text-earth shadow-premium">
+            <p class="text-[10px] font-bold uppercase opacity-60">CA Payé</p>
+            <p class="text-2xl font-black">{{ "%.2f"|format(total_paid) }} €</p>
+        </div>
+    </div>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+    <!-- Stats by Client -->
+    <div class="lg:col-span-1">
+        <div class="organic-card p-8 shadow-premium">
+            <h3 class="text-xs uppercase tracking-widest text-leaf font-bold mb-6 italic">Récapitulatif par Client</h3>
+            <div class="space-y-6">
+                {% if not stats_by_client %}
+                <p class="text-sand italic text-sm">Aucune donnée pour cette période.</p>
+                {% endif %}
+                {% for client, stats in stats_by_client.items() %}
+                <div class="p-4 bg-cream rounded-2xl border border-sand">
+                    <div class="flex justify-between items-start mb-2">
+                        <p class="font-bold text-earth">{{ client }}</p>
+                        <span class="text-[10px] bg-sand px-2 py-0.5 rounded-full font-bold">{{ stats.count }}
+                            doc(s)</span>
+                    </div>
+                    <div class="flex justify-between text-sm">
+                        <span class="text-leaf">Temps :</span>
+                        <span class="font-black text-forest">{{ stats.hours }} h</span>
+                    </div>
+                    <div class="flex justify-between text-sm mt-1">
+                        <span class="text-leaf">Revenu :</span>
+                        <span class="font-black text-earth">{{ "%.2f"|format(stats.paid) }} €</span>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Raw Data Section -->
+    <div class="lg:col-span-2">
+        <div class="organic-card shadow-premium overflow-hidden">
+            <div class="p-6 border-b border-sand bg-white/50">
+                <h3 class="font-display font-bold text-earth text-xl">Détails de la période</h3>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full text-left">
+                    <thead class="bg-cream/50 text-leaf text-[10px] uppercase font-bold">
+                        <tr>
+                            <th class="p-5">Date</th>
+                            <th class="p-5">Nature</th>
+                            <th class="p-5">Client</th>
+                            <th class="p-5">Heures</th>
+                            <th class="p-5">Statut</th>
+                            <th class="p-5 text-right">Montant</th>
+                        </tr>
+                    </thead>
+                    <tbody class="text-earth">
+                        {% for doc in docs %}
+                        <tr class="border-b border-sand/10 hover:bg-cream/30 transition-all">
+                            <td class="p-5 text-sm">{{ doc.date.strftime('%d/%m/%Y') }}</td>
+                            <td class="p-5">
+                                <span class="px-2 py-0.5 bg-sand rounded-full text-[10px] font-bold">{{ doc.type
+                                    }}</span>
+                            </td>
+                            <td class="p-5 font-bold text-forest">{{ doc.client_name }}</td>
+                            <td class="p-5 font-black text-sm">{{ doc.duration or '0' }} h</td>
+                            <td class="p-5">
+                                {% if doc.status == 'Payé' %}
+                                <span class="text-forest">●</span> <span class="text-[10px] font-bold">Payé</span>
+                                {% else %}
+                                <span class="text-sand">○</span> <span class="text-[10px] font-bold opacity-60">{{
+                                    doc.status }}</span>
+                                {% endif %}
+                            </td>
+                            <td class="p-5 text-right font-bold">{{ "%.2f"|format(doc.amount) }} €</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function toggleDropdown(id) {
+        document.getElementById(id).classList.toggle('hidden');
+    }
+    function selectMonth(m) {
+        document.getElementById('month-input').value = m;
+        document.getElementById('date-form').submit();
+    }
+    function selectYear(y) {
+        document.getElementById('year-input').value = y;
+        document.getElementById('date-form').submit();
+    }
+    // Close on click outside
+    window.onclick = function (event) {
+        if (!event.target.closest('.relative')) {
+            document.querySelectorAll('#month-list, #year-list').forEach(l => l.classList.add('hidden'));
+        }
+    }
+</script>
+{% endblock %}

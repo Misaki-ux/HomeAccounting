@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="mb-10 flex justify-between items-end">
+    <div>
+        <h1 class="text-3xl font-bold text-earth italic">Agenda</h1>
+        <p class="text-leaf font-medium">Suivez vos prochains rendez-vous clients.</p>
+    </div>
+    <!-- Bouton pour ouvrir le formulaire (Mobile friendly) -->
+    <button onclick="document.getElementById('rdv-form').classList.toggle('hidden')" class="btn-forest px-6 py-2 rounded-full font-bold shadow-lg">
+        + Ajouter un RDV
+    </button>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+    
+    <!-- Formulaire d'Ajout (Masqué par défaut sur mobile) -->
+    <div id="rdv-form" class="hidden lg:block lg:col-span-1">
+        <div class="organic-card p-6 sticky top-24 border-t-4 border-leaf">
+            <h2 class="text-lg font-bold text-forest mb-6">Nouveau Rendez-vous</h2>
+            <form method="POST" class="space-y-4">
+                <input type="text" name="title" placeholder="Objet (ex: Visite de chantier)" class="w-full bg-cream border border-sand p-3 rounded-xl outline-none" required>
+                <input type="text" name="client" placeholder="Client" class="w-full bg-cream border border-sand p-3 rounded-xl outline-none" required>
+                
+                <div class="grid grid-cols-2 gap-2">
+                    <input type="date" name="date" class="bg-cream border border-sand p-3 rounded-xl outline-none text-xs" required>
+                    <input type="time" name="time" class="bg-cream border border-sand p-3 rounded-xl outline-none text-xs" required>
+                </div>
+
+                <select name="category" class="w-full bg-cream border border-sand p-3 rounded-xl outline-none text-sm">
+                    <option value="Prospection">Prospection</option>
+                    <option value="Chantier">Suivi Chantier</option>
+                    <option value="Administratif">Administratif / Signature</option>
+                </select>
+
+                <button type="submit" class="w-full btn-forest p-3 rounded-xl font-bold mt-2">
+                    Confirmer le RDV
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Timeline des RDV -->
+    <div class="lg:col-span-2 space-y-6">
+        {% if not appointments %}
+            <div class="text-center py-20 bg-white rounded-3xl border border-dashed border-sand">
+                <p class="text-leaf italic">Aucun rendez-vous de prévu pour le moment.</p>
+            </div>
+        {% endif %}
+
+        {% for rdv in appointments %}
+        <div class="relative pl-8 sm:pl-32 py-6 group">
+            <!-- La ligne verticale -->
+            <div class="absolute left-4 sm:left-16 top-0 bottom-0 w-px bg-sand group-last:h-1/2"></div>
+            <!-- Le point sur la ligne -->
+            <div class="absolute left-2 sm:left-14 top-1/2 -translate-y-1/2 w-4 h-4 rounded-full border-4 border-cream bg-leaf shadow-sm"></div>
+            
+            <!-- Date à gauche (Cachée sur petit mobile) -->
+            <div class="hidden sm:block absolute left-0 top-1/2 -translate-y-1/2 w-12 text-right">
+                <p class="text-[10px] font-bold text-leaf uppercase">{{ rdv.date.strftime('%b') }}</p>
+                <p class="text-2xl font-black text-forest">{{ rdv.date.strftime('%d') }}</p>
+            </div>
+
+            <!-- Carte du RDV -->
+            <div class="organic-card p-5 hover:shadow-md transition-shadow flex justify-between items-center bg-white">
+                <div>
+                    <span class="text-[8px] px-2 py-1 rounded-full bg-sand text-earth font-bold uppercase tracking-widest mb-2 inline-block">
+                        {{ rdv.category }}
+                    </span>
+                    <h3 class="font-bold text-earth text-lg">{{ rdv.title }}</h3>
+                    <p class="text-sm text-leaf">Client : <span class="font-semibold">{{ rdv.client_name }}</span></p>
+                </div>
+                <div class="text-right">
+                    <p class="text-lg font-bold text-forest">{{ rdv.date.strftime('%H:%M') }}</p>
+                    <p class="text-[10px] text-sand font-bold">Confirmé</p>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

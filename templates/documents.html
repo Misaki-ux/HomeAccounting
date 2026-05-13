@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-10 gap-4">
+    <div>
+        <h1 class="text-4xl font-display font-bold text-earth italic tracking-tight">Mes Documents</h1>
+        <p class="text-leaf font-medium mt-1">Gérez vos devis et factures archivés.</p>
+    </div>
+    <a href="/create" class="btn-forest flex items-center gap-2 px-8 shadow-premium">
+        <span class="text-xl">+</span> Nouveau Document
+    </a>
+</div>
+
+<!-- Filters & Search -->
+<div class="organic-card p-4 mb-8 flex flex-col md:flex-row gap-4 items-center shadow-premium">
+    <div class="flex-1 relative w-full">
+        <span class="absolute left-4 top-1/2 -translate-y-1/2 text-leaf opacity-50">🔍</span>
+        <input type="text" id="docSearch" placeholder="Rechercher un client, un montant ou un numéro..." 
+               class="w-full bg-cream/50 border border-sand rounded-xl pl-12 pr-4 py-3 text-sm outline-none focus:border-leaf transition-all">
+    </div>
+    <div class="flex gap-2 w-full md:w-auto">
+        <select id="typeFilter" class="bg-cream border border-sand rounded-xl px-4 py-3 text-sm outline-none focus:border-leaf cursor-pointer">
+            <option value="ALL">Tous les types</option>
+            <option value="FACTURE">Factures</option>
+            <option value="DEVIS">Devis</option>
+        </select>
+        <select id="statusFilter" class="bg-cream border border-sand rounded-xl px-4 py-3 text-sm outline-none focus:border-leaf cursor-pointer">
+            <option value="ALL">Tous les statuts</option>
+            <option value="Brouillon">Brouillon</option>
+            <option value="Envoyé">Envoyé</option>
+            <option value="Payé">Payé</option>
+            <option value="Retard">Retard</option>
+        </select>
+    </div>
+</div>
+
+<!-- Documents List -->
+<div class="organic-card shadow-premium overflow-hidden">
+    <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+            <thead class="bg-forest text-white text-xs uppercase font-bold tracking-widest">
+                <tr>
+                    <th class="p-6">Réf. / Type</th>
+                    <th class="p-6">Client</th>
+                    <th class="p-6">Date d'émission</th>
+                    <th class="p-6">Statut</th>
+                    <th class="p-6 text-right">Montant TTC</th>
+                    <th class="p-6 text-right">Actions</th>
+                </tr>
+            </thead>
+            <tbody id="docTableBody" class="text-earth">
+                {% for doc in docs %}
+                <tr class="doc-row border-b border-sand/20 hover:bg-cream/50 transition-all" 
+                    data-type="{{ doc.type }}" 
+                    data-status="{{ doc.status }}"
+                    data-search="{{ doc.client_name.lower() }} {{ doc.id }} {{ doc.amount }}">
+                    <td class="p-6">
+                        <p class="text-[10px] font-bold text-leaf mb-1">#{{ doc.id }}</p>
+                        <span class="px-2 py-0.5 rounded-md text-[10px] font-bold {{ 'bg-forest/10 text-forest' if doc.type == 'FACTURE' else 'bg-sand text-earth' }}">
+                            {{ doc.type }}
+                        </span>
+                    </td>
+                    <td class="p-6">
+                        <p class="font-bold text-forest">{{ doc.client_name }}</p>
+                        <p class="text-xs text-leaf italic">Dossier #{{ doc.client_id or '?' }}</p>
+                    </td>
+                    <td class="p-6 text-sm">{{ doc.date.strftime('%d %B %Y') }}</td>
+                    <td class="p-6">
+                        <form action="/update_status/{{ doc.id }}" method="POST" class="flex items-center">
+                            <select name="status" onchange="this.form.submit()" 
+                                    class="text-xs font-bold px-3 py-1 rounded-full cursor-pointer outline-none transition-all
+                                    {{ 'bg-blue-100 text-blue-600' if doc.status == 'Brouillon' }}
+                                    {{ 'bg-amber-100 text-amber-600' if doc.status == 'Envoyé' }}
+                                    {{ 'bg-leaf/20 text-forest' if doc.status == 'Payé' }}
+                                    {{ 'bg-red-100 text-red-600' if doc.status == 'Retard' }}">
+                                <option value="Brouillon" {{ 'selected' if doc.status == 'Brouillon' }}>Brouillon</option>
+                                <option value="Envoyé" {{ 'selected' if doc.status == 'Envoyé' }}>Envoyé</option>
+                                <option value="Payé" {{ 'selected' if doc.status == 'Payé' }}>Payé</option>
+                                <option value="Retard" {{ 'selected' if doc.status == 'Retard' }}>Retard</option>
+                            </select>
+                        </form>
+                    </td>
+                    <td class="p-6 text-right font-black text-forest">{{ "{:,.2f}".format(doc.amount) }} €</td>
+                    <td class="p-6 text-right">
+                        <div class="flex justify-end gap-3">
+                            <a href="/view_pdf/{{ doc.id }}" target="_blank" 
+                               class="w-10 h-10 flex items-center justify-center bg-cream rounded-xl hover:bg-forest hover:text-white transition-all shadow-sm" title="Voir le PDF">
+                                📄
+                            </a>
+                            <button onclick="openEmailModal('{{ doc.id }}')" 
+                                    class="w-10 h-10 flex items-center justify-center bg-leaf/10 rounded-xl hover:bg-leaf hover:text-white transition-all shadow-sm" title="Envoyer par email">
+                                🚀
+                            </button>
+                            <button onclick="confirmDelete('{{ doc.id }}')" 
+                                    class="w-10 h-10 flex items-center justify-center bg-red-50 text-red-500 rounded-xl hover:bg-red-500 hover:text-white transition-all shadow-sm" title="Supprimer">
+                                🗑️
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    function confirmDelete(id) {
+        if (confirm("Êtes-vous sûr de vouloir supprimer ce document ? Cette action est irréversible.")) {
+            window.location.href = "/delete_document/" + id;
+        }
+    }
+    const searchInput = document.getElementById('docSearch');
+    const typeFilter = document.getElementById('typeFilter');
+    const statusFilter = document.getElementById('statusFilter');
+    const rows = document.querySelectorAll('.doc-row');
+
+    function filterTable() {
+        const query = searchInput.value.toLowerCase();
+        const type = typeFilter.value;
+        const status = statusFilter.value;
+
+        rows.forEach(row => {
+            const matchesSearch = row.getAttribute('data-search').includes(query);
+            const matchesType = type === 'ALL' || row.getAttribute('data-type') === type;
+            const matchesStatus = status === 'ALL' || row.getAttribute('data-status') === status;
+
+            if (matchesSearch && matchesType && matchesStatus) {
+                row.classList.remove('hidden');
+            } else {
+                row.classList.add('hidden');
+            }
+        });
+    }
+
+    searchInput.addEventListener('input', filterTable);
+    typeFilter.addEventListener('change', filterTable);
+    statusFilter.addEventListener('change', filterTable);
+</script>
+{% endblock %}

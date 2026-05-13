@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="flex items-center gap-2 mb-4">
+    {% if session.get('google_logged_in') %}
+        <span class="flex h-2 w-2 rounded-full bg-green-500"></span>
+        <span class="text-[10px] font-bold text-leaf uppercase">Serveur Mail Sécurisé</span>
+    {% else %}
+        <a href="/login/google" class="text-[10px] font-bold text-amber-600 uppercase tracking-widest hover:underline">Activer SSO pour envoyer</a>
+    {% endif %}
+</div>
+<div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-10 gap-4">
+    <div>
+        <h1 class="text-4xl font-black text-forest italic">Répertoire Clients</h1>
+        <p class="text-leaf font-medium">Gérez vos contacts et leurs informations précieuses.</p>
+    </div>
+    <button onclick="openClientModal()" class="btn-forest px-6 py-3 rounded-2xl font-bold shadow-lg flex items-center gap-2">
+        <span>+</span> Nouveau Client
+    </button>
+</div>
+
+<!-- Grille des clients -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+    {% for client in clients %}
+    <div class="organic-card bg-white p-6 shadow-sm border border-sand/50 hover:shadow-md transition-shadow">
+        <div class="flex justify-between items-start mb-4">
+            <div class="h-12 w-12 bg-leaf/20 rounded-full flex items-center justify-center text-leaf text-xl font-bold">
+                {{ client.name[0] | upper }}
+            </div>
+            <span class="text-[10px] font-bold text-sand uppercase bg-cream px-2 py-1 rounded-md">Pro</span>
+        </div>
+        
+        <h3 class="text-xl font-bold text-forest mb-1">{{ client.name }}</h3>
+        <p class="text-sm text-earth/70 mb-4">{{ client.email or 'Pas d\'email' }}</p>
+        
+        <div class="space-y-2 border-t border-sand/30 pt-4">
+            <div class="flex items-center gap-3 text-sm text-earth">
+                <span class="opacity-50">📞</span> {{ client.phone or '-- -- -- -- --' }}
+            </div>
+            <div class="flex items-center gap-3 text-sm text-earth">
+                <span class="opacity-50">📍</span> {{ client.address or 'Adresse non renseignée' }}
+            </div>
+        </div>
+        <!-- Dans ta boucle for client in clients -->
+       <!-- Actions de la carte -->
+        <div class="mt-6 flex flex-col gap-2">
+            <!-- Bouton principal : Envoyer un message (Pleine largeur, propre) -->
+            <button onclick="openEmailModal('{{ client.email }}', '{{ client.name }}')" 
+                    class="w-full py-3 bg-forest text-white text-xs font-bold rounded-xl shadow-sm hover:bg-forest/90 transition-all flex items-center justify-center gap-2">
+                <span>✉️</span> Envoyer un message
+            </button>
+
+            <div class="flex gap-2">
+                <!-- Bouton Détails : Prend le reste de la place -->
+                <a href="#" class="flex-1 py-2 bg-cream text-earth text-xs font-bold rounded-xl hover:bg-sand/20 transition-all text-center">
+                    Détails
+                </a>
+                
+                <!-- Bouton Supprimer : Icone seule pour ne pas encombrer -->
+                <button class="p-2 text-red-300 hover:text-red-500 hover:bg-red-50 rounded-xl transition-all">
+                    🗑️
+                </button>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- Modale Ajout Client -->
+<div id="client-modal" class="fixed inset-0 bg-earth/50 backdrop-blur-sm hidden z-[120] flex items-center justify-center p-4">
+    <div class="organic-card bg-white p-8 max-w-md w-full shadow-2xl">
+        <h2 class="text-2xl font-bold text-forest mb-6 italic">Nouveau Contact</h2>
+        <form action="/add_client" method="POST" class="space-y-4">
+            <input type="text" name="name" placeholder="Nom complet / Entreprise" class="w-full bg-cream border border-sand p-3 rounded-xl" required>
+            <input type="email" name="email" placeholder="Adresse email" class="w-full bg-cream border border-sand p-3 rounded-xl">
+            <input type="tel" name="phone" placeholder="Numéro de téléphone" class="w-full bg-cream border border-sand p-3 rounded-xl">
+            <textarea name="address" placeholder="Adresse postale" class="w-full bg-cream border border-sand p-3 rounded-xl h-24"></textarea>
+            
+            <div class="flex gap-3 pt-4">
+                <button type="button" onclick="closeClientModal()" class="flex-1 px-4 py-3 border border-sand rounded-xl font-bold text-earth">Annuler</button>
+                <button type="submit" class="flex-1 btn-forest py-3 rounded-xl font-bold shadow-lg">Créer le contact</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    function openClientModal() { document.getElementById('client-modal').classList.remove('hidden'); }
+    function closeClientModal() { document.getElementById('client-modal').classList.add('hidden'); }
+</script>
+<div id="email-modal" class="fixed inset-0 bg-earth/50 backdrop-blur-sm hidden z-[130] flex items-center justify-center p-4">
+    <div class="organic-card bg-white p-8 max-w-lg w-full shadow-2xl border border-leaf/20">
+        <div class="flex justify-between items-center mb-6">
+            <h2 class="text-2xl font-black text-forest italic">Nouveau Message</h2>
+            <button onclick="closeEmailModal()" class="text-sand hover:text-earth">✕</button>
+        </div>
+        
+        <form action="/send_mail" method="POST" class="space-y-4">
+            <div>
+                <label class="text-[10px] font-bold text-leaf uppercase ml-2">Destinataire</label>
+                <input type="email" id="modal-email" name="to_email" readonly class="w-full bg-cream/50 border border-sand p-3 rounded-xl text-earth/50 outline-none">
+            </div>
+            <input type="text" name="subject" placeholder="Objet du message" class="w-full bg-cream border border-sand p-3 rounded-xl outline-none" required>
+            <textarea name="body" placeholder="Votre message ici..." class="w-full bg-cream border border-sand p-3 rounded-xl h-40 outline-none" required></textarea>
+            
+            <button type="submit" class="w-full btn-forest py-4 rounded-2xl font-bold shadow-lg flex items-center justify-center gap-3">
+                <span>🚀</span> Envoyer l'email
+            </button>
+        </form>
+    </div>
+</div>
+
+<script>
+    function openEmailModal(email, name) {
+        document.getElementById('modal-email').value = email;
+        document.getElementById('email-modal').classList.remove('hidden');
+    }
+    function closeEmailModal() {
+        document.getElementById('email-modal').classList.add('hidden');
+    }
+</script>
+{% endblock %}

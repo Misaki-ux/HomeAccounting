@@ -1,0 +1,25 @@
+<!-- Structure de la Modale (à placer en bas de suivi.html) -->
+<div id="modal" class="fixed inset-0 bg-earth/60 backdrop-blur-md hidden z-[100] flex items-center justify-center p-4 transition-opacity duration-300">
+    <div class="organic-card bg-white p-8 max-w-md w-full shadow-2xl scale-95 transition-transform duration-300" id="modal-container">
+        <!-- Header -->
+        <div class="flex justify-between items-start mb-6">
+            <div>
+                <h3 id="modal-date" class="text-2xl font-bold text-forest italic">Détails du jour</h3>
+                <p class="text-leaf text-sm font-medium">Récapitulatif de votre activité</p>
+            </div>
+            <button onclick="closeModal()" class="text-sand hover:text-earth transition text-2xl">&times;</button>
+        </div>
+
+        <!-- Content (Dynamic) -->
+        <div id="modal-content" class="space-y-3 max-h-[60vh] overflow-y-auto pr-2">
+            <!-- Injecté par JS -->
+        </div>
+
+        <!-- Footer -->
+        <div class="mt-8 border-t border-sand pt-6">
+            <button onclick="closeModal()" class="w-full btn-forest p-4 rounded-2xl font-bold tracking-wide shadow-lg shadow-forest/20">
+                Fermer la vue
+            </button>
+        </div>
+    </div>
+</div>

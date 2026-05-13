@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="max-w-3xl mx-auto">
+    <div class="flex items-center gap-4 mb-8">
+        <a href="/" class="p-2 hover:bg-sand rounded-xl transition">←</a>
+        <h1 class="text-3xl font-display font-bold text-earth">Nouveau Document</h1>
+    </div>
+
+    <div class="organic-card p-8 md:p-10 shadow-premium">
+        <form method="POST" id="create-form" class="space-y-8">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <!-- Type de Document -->
+                <div>
+                    <label class="block text-sm font-bold text-leaf uppercase tracking-wider mb-2">Nature du document</label>
+                    <div class="grid grid-cols-2 gap-3">
+                        <label class="cursor-pointer">
+                            <input type="radio" name="type" value="DEVIS" class="hidden peer" checked>
+                            <div class="p-3 border-2 border-sand rounded-xl text-center text-xs font-bold peer-checked:border-forest peer-checked:bg-forest/5 peer-checked:text-forest transition-all">
+                                DEVIS
+                            </div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="type" value="FACTURE" class="hidden peer">
+                            <div class="p-3 border-2 border-sand rounded-xl text-center text-xs font-bold peer-checked:border-forest peer-checked:bg-forest/5 peer-checked:text-forest transition-all">
+                                FACTURE
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Date -->
+                <div>
+                    <label class="block text-sm font-bold text-leaf uppercase tracking-wider mb-2">Date d'émission</label>
+                    <input type="date" name="date" value="{{ today }}" class="w-full bg-cream border border-sand p-4 rounded-2xl focus:border-forest outline-none font-medium">
+                </div>
+
+                <!-- Client Selection -->
+                <div class="md:col-span-2">
+                    <div class="flex justify-between items-center mb-2">
+                        <label class="text-sm font-bold text-leaf uppercase tracking-wider">Destinataire</label>
+                        <button type="button" onclick="toggleClientMode()" id="switch-btn" class="text-[10px] font-bold text-forest uppercase bg-leaf/20 px-3 py-1 rounded-full hover:bg-leaf/30 transition">
+                            Rechercher dans le répertoire
+                        </button>
+                    </div>
+
+                    <!-- MODE 1 : Saisie Manuelle -->
+                    <div id="client-input-container" class="animate-fade-in">
+                        <input type="text" name="client" id="manual-field" 
+                            placeholder="Nom du client (ex: Entreprise ABC)..." 
+                            class="w-full bg-cream border border-sand rounded-2xl p-4 outline-none focus:border-forest transition-all">
+                    </div>
+
+                    <!-- MODE 2 : Sélection Répertoire -->
+                    <div id="client-select-container" class="hidden animate-fade-in">
+                        <select name="client_id" id="select-field" 
+                                class="w-full bg-cream border border-sand rounded-2xl p-4 outline-none focus:border-forest transition-all">
+                            <option value="" disabled selected>-- Sélectionner un client enregistré --</option>
+                            {% for client in clients %}
+                                <option value="{{ client.id }}">{{ client.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Service Selection -->
+            <div class="bg-sand/20 p-8 rounded-3xl border border-sand">
+                <label class="block text-sm font-bold text-forest uppercase tracking-wider mb-4">Détails de la prestation</label>
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
+                    <div class="md:col-span-7">
+                        <select id="service_id" name="service_id" class="w-full bg-white border border-sand p-4 rounded-2xl outline-none focus:border-forest" onchange="updateCalc()">
+                            <option value="" data-price="0">-- Sélectionner un service pré-configuré --</option>
+                            {% for s in services %}
+                            <option value="{{s.id}}" data-price="{{s.price}}">{{s.name}} ({{s.price}}€)</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="md:col-span-2">
+                        <label class="block text-[10px] font-bold text-leaf uppercase mb-2">Heures / Unités</label>
+                        <input type="number" name="qty" id="qty" value="1" min="0.5" step="0.5" class="w-full bg-white border border-sand p-4 rounded-2xl text-center font-bold" oninput="updateCalc()">
+                    </div>
+                    <div class="md:col-span-3 text-right">
+                        <p class="text-xs text-leaf font-bold uppercase mb-1">Montant Total</p>
+                        <div class="flex items-center justify-end gap-2">
+                            <span id="total-display" class="text-3xl font-display font-bold text-forest">0.00</span>
+                            <span class="text-forest font-bold">€</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <button type="submit" class="w-full btn-forest py-5 text-xl shadow-premium">
+                Générer & Télécharger le document
+            </button>
+        </form>
+    </div>
+</div>
+
+<script>
+    function updateCalc() {
+        const select = document.getElementById('service_id');
+        const price = select.options[select.selectedIndex].getAttribute('data-price');
+        const qty = document.getElementById('qty').value;
+        const total = (parseFloat(price) * parseFloat(qty)).toFixed(2);
+        document.getElementById('total-display').innerText = total;
+    }
+
+    let isManualMode = true;
+    function toggleClientMode() {
+        const inputCont = document.getElementById('client-input-container');
+        const selectCont = document.getElementById('client-select-container');
+        const btn = document.getElementById('switch-btn');
+        const manualField = document.getElementById('manual-field');
+        const selectField = document.getElementById('select-field');
+        
+        isManualMode = !isManualMode;
+
+        if (isManualMode) {
+            inputCont.classList.remove('hidden');
+            selectCont.classList.add('hidden');
+            btn.innerText = "Rechercher dans le répertoire";
+            selectField.value = "";
+        } else {
+            inputCont.classList.add('hidden');
+            selectCont.classList.remove('hidden');
+            btn.innerText = "Saisie manuelle";
+            manualField.value = "";
+        }
+    }
+</script>
+{% endblock %}

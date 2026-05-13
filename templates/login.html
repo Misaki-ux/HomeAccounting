@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Connexion | HomeAcco SSO</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: linear-gradient(135deg, #FDFBF7 0%, #E2E8CE 100%);
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+        .glass-auth {
+            background: rgba(255, 255, 255, 0.4);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            box-shadow: 0 25px 50px -12px rgba(45, 66, 45, 0.15);
+        }
+        .sso-button {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .sso-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+        .dot-pattern {
+            background-image: radial-gradient(#2D422D 0.5px, transparent 0.5px);
+            background-size: 24px 24px;
+            opacity: 0.05;
+        }
+    </style>
+</head>
+<body>
+    <div class="fixed inset-0 dot-pattern pointer-events-none"></div>
+    
+    <div class="glass-auth w-full max-w-[440px] p-12 rounded-[40px] relative z-10 animate-in fade-in zoom-in duration-700">
+        <div class="text-center mb-10">
+            <div class="w-16 h-16 bg-forest mx-auto rounded-2xl flex items-center justify-center mb-6 shadow-xl">
+                <span class="text-3xl">🏠</span>
+            </div>
+            <h1 class="text-3xl font-extrabold text-earth mb-2">Bienvenue</h1>
+            <p class="text-leaf/60 font-medium italic">Accédez à votre espace HomeAcco</p>
+        </div>
+
+        <div class="space-y-6">
+            <a href="/authorize" class="sso-button w-full bg-white border border-sand py-4 px-6 rounded-2xl flex items-center justify-center gap-4 group">
+                <img src="https://www.svgrepo.com/show/475656/google-color.svg" class="w-6 h-6" alt="Google">
+                <span class="font-bold text-earth group-hover:text-forest transition-colors">Continuer avec Google</span>
+            </a>
+
+            <button type="button" class="sso-button w-full bg-black py-4 px-6 rounded-2xl flex items-center justify-center gap-4 group">
+                <img src="https://www.svgrepo.com/show/511330/apple-173.svg" class="w-6 h-6 invert" alt="Apple">
+                <span class="font-bold text-white">Continuer avec Apple</span>
+            </button>
+        </div>
+
+        <p class="text-center mt-10 text-xs text-leaf/40 font-medium">
+            En continuant, vous acceptez nos <br>
+            <a href="#" class="underline hover:text-leaf">Conditions d'utilisation</a> et <a href="#" class="underline hover:text-leaf">Politique de confidentialité</a>
+        </p>
+    </div>
+
+    <!-- Decorative Elements -->
+    <div class="fixed -bottom-20 -left-20 w-80 h-80 bg-forest/5 rounded-full blur-3xl"></div>
+    <div class="fixed -top-20 -right-20 w-80 h-80 bg-premium-gold/10 rounded-full blur-3xl"></div>
+
+</body>
+</html>

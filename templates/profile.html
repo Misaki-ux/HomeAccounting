@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="max-w-4xl mx-auto">
+    <div class="flex items-center gap-6 mb-12">
+        <div class="w-24 h-24 rounded-3xl bg-forest flex items-center justify-center text-white text-4xl font-bold shadow-premium">
+            {% if profile and profile.full_name %}
+                {{ profile.full_name[:1] }}{{ profile.full_name.split(' ')[-1][:1] if ' ' in profile.full_name else '' }}
+            {% else %}
+                YA
+            {% endif %}
+        </div>
+        <div>
+            <h1 class="text-4xl font-display font-bold text-earth">{{ profile.full_name if (profile and profile.full_name) else 'Utilisateur' }}</h1>
+            <p class="text-leaf font-medium">{{ profile.activity_type if (profile and profile.activity_type) else 'Auto-entrepreneur' }}</p>
+        </div>
+        <div class="ml-auto">
+            <a href="/config" class="btn-forest px-8">Modifier le profil</a>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+        <!-- Identity Section -->
+        <div class="organic-card p-8 shadow-premium">
+            <h3 class="text-xs uppercase tracking-widest text-leaf font-bold mb-6">Identité Professionnelle</h3>
+            <div class="space-y-6">
+                <div>
+                    <label class="block text-[10px] uppercase font-bold text-leaf mb-1">Nom de l'entreprise</label>
+                    <p class="text-lg font-bold text-earth">{{ profile.company_name or 'Non renseigné' }}</p>
+                </div>
+                <div>
+                    <label class="block text-[10px] uppercase font-bold text-leaf mb-1">SIREN</label>
+                    <p class="text-lg font-medium text-earth tracking-widest">{{ profile.siren or 'Non renseigné' }}</p>
+                </div>
+                <div>
+                    <label class="block text-[10px] uppercase font-bold text-leaf mb-1">Adresse de facturation</label>
+                    <p class="text-sm text-earth leading-relaxed whitespace-pre-line">{{ profile.address or 'Non
+                        renseignée' }}</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Account Stats -->
+        <div class="organic-card p-8 shadow-premium bg-forest/5 border-forest/10">
+            <h3 class="text-xs uppercase tracking-widest text-forest font-bold mb-6">Statistiques du Compte</h3>
+            <div class="space-y-8">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-2xl font-bold text-forest">Premium</p>
+                        <p class="text-xs text-leaf font-medium">Type d'abonnement</p>
+                    </div>
+                    <span
+                        class="px-3 py-1 bg-premium-gold/20 text-premium-gold rounded-full text-[10px] font-bold uppercase tracking-wider">Actif</span>
+                </div>
+                <div class="h-px bg-sand/50"></div>
+                <div>
+                    <p class="text-sm text-earth">Membre depuis le <strong>{{ datetime.now().strftime('%d %B %Y')
+                            }}</strong></p>
+                    <p class="text-xs text-leaf mt-1 italic">Dernière connexion aujourd'hui</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Signature Section -->
+        <div class="organic-card p-8 shadow-premium md:col-span-2">
+            <h3 class="text-xs uppercase tracking-widest text-leaf font-bold mb-6">Signature par défaut</h3>
+            <div class="flex items-center gap-10">
+                <div
+                    class="flex-1 p-6 bg-cream rounded-2xl border border-dashed border-sand flex items-center justify-center">
+                    {% if profile.signature_img %}
+                    <img src="{{ url_for('static', filename='uploads/' + profile.signature_img) }}"
+                        class="h-24 object-contain">
+                    {% else %}
+                    <p class="text-2xl italic font-display text-forest/40">{{ profile.signature_text or 'Aucune
+                        signature' }}</p>
+                    {% endif %}
+                </div>
+                <div class="w-1/3">
+                    <p class="text-sm text-leaf leading-relaxed">Cette signature est automatiquement apposée sur tous
+                        vos devis et factures générés par l'application.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

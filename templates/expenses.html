@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-10 gap-4">
+    <div>
+        <h1 class="text-4xl font-display font-bold text-earth">Dépenses</h1>
+        <p class="text-leaf font-medium mt-1">Suivez vos frais professionnels pour optimiser votre rentabilité.</p>
+    </div>
+    <div class="organic-card px-6 py-3 border-l-4 border-l-premium-gold">
+        <p class="text-[10px] uppercase font-bold text-leaf">Total des dépenses</p>
+        <p class="text-2xl font-bold text-earth">{{ "{:,.2f}".format(total_expenses) }} €</p>
+    </div>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+    <!-- Add Expense Form -->
+    <div class="lg:col-span-1">
+        <div class="organic-card p-8 shadow-premium sticky top-24">
+            <h3 class="font-display font-bold text-earth text-xl mb-6">Nouvelle Dépense</h3>
+            <form method="POST" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-leaf uppercase mb-1">Désignation</label>
+                    <input type="text" name="title" required placeholder="ex: Abonnement Adobe..." class="w-full bg-cream border border-sand p-3 rounded-xl outline-none focus:border-forest transition">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-leaf uppercase mb-1">Montant (€)</label>
+                    <input type="number" step="0.01" name="amount" required placeholder="0.00" class="w-full bg-cream border border-sand p-3 rounded-xl outline-none focus:border-forest transition">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-leaf uppercase mb-1">Catégorie</label>
+                    <select name="category" class="w-full bg-cream border border-sand p-3 rounded-xl outline-none focus:border-forest transition">
+                        <option>Logiciels</option>
+                        <option>Matériel</option>
+                        <option>Marketing</option>
+                        <option>Déplacements</option>
+                        <option>Autres</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-leaf uppercase mb-1">Date</label>
+                    <input type="date" name="date" class="w-full bg-cream border border-sand p-3 rounded-xl outline-none focus:border-forest transition">
+                </div>
+                <button type="submit" class="w-full btn-forest mt-4 shadow-lg">Ajouter la dépense</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Expenses List -->
+    <div class="lg:col-span-2">
+        <div class="organic-card shadow-premium overflow-hidden">
+            <table class="w-full text-left">
+                <thead class="bg-cream/50 text-leaf text-xs uppercase font-bold">
+                    <tr>
+                        <th class="p-5">Désignation</th>
+                        <th class="p-5">Catégorie</th>
+                        <th class="p-5">Date</th>
+                        <th class="p-5 text-right">Montant</th>
+                    </tr>
+                </thead>
+                <tbody class="text-earth">
+                    {% for exp in expenses %}
+                    <tr class="border-b border-sand/10 hover:bg-cream/30 transition-all">
+                        <td class="p-5">
+                            <p class="font-bold text-forest">{{ exp.title }}</p>
+                        </td>
+                        <td class="p-5">
+                            <span class="px-2 py-0.5 bg-sand text-earth rounded-full text-[10px] font-bold uppercase">{{ exp.category }}</span>
+                        </td>
+                        <td class="p-5 text-sm">{{ exp.date.strftime('%d/%m/%Y') }}</td>
+                        <td class="p-5 text-right font-bold text-red-500">- {{ "{:,.2f}".format(exp.amount) }} €</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% if not expenses %}
+                <div class="p-10 text-center">
+                    <p class="text-leaf italic">Aucune dépense enregistrée pour le moment.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

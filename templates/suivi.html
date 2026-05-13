@@ -1,0 +1,332 @@
+{% extends "base.html" %}
+{% block content %}
+{% set noms_mois = [
+'Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin',
+'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre'
+] %}
+
+<!-- Header avec bouton RDV -->
+<div class="mb-10 flex justify-between items-end">
+    <div>
+        <h1 class="text-3xl font-bold text-earth italic">Suivi d'Activité</h1>
+        <p class="text-leaf font-medium">Analyse de vos revenus et planning des prestations.</p>
+    </div>
+    <!-- Bouton pour ouvrir le formulaire RDV -->
+    <button onclick="openRdvModal()" class="btn-forest px-6 py-2 rounded-full font-bold shadow-lg">
+        + Ajouter un RDV
+    </button>
+</div>
+
+<!-- Conteneur principal (Vérifie bien cette ligne) -->
+<div class="flex flex-col lg:flex-row gap-8 items-start">
+
+    <!-- COLONNE GAUCHE (Stats) : On lui donne une largeur fixe -->
+    <div class="w-full lg:w-1/3 xl:w-1/4">
+        <div class="organic-card p-6 shadow-sm sticky top-24">
+            <!-- Tes stats ici -->
+            <h3 class="font-bold text-forest mb-6 italic">Revenus Mensuels</h3>
+            <div class="p-4 bg-cream rounded-2xl border border-sand">
+                <p class="text-[10px] font-bold text-leaf uppercase">Total {{ nom_mois }}</p>
+                <p class="text-2xl font-black text-forest">0 €</p>
+            </div>
+        </div>
+    </div>
+</div>
+</div>
+<!-- COLONNE DROITE (Calendrier) : Remplit l'espace restant -->
+<div class="flex-grow w-full overflow-hidden">
+    <div class="organic-card bg-forest shadow-2xl rounded-[2.5rem] overflow-hidden">
+
+        <!-- HEADER DU CALENDRIER (Le Hero) -->
+        <div class="p-8 pb-4 relative z-[100]">
+            <div class="flex flex-col sm:flex-row justify-between items-center gap-6">
+                <div class="text-center sm:text-left">
+                    <h2 class="text-6xl font-black text-white italic tracking-tighter leading-none drop-shadow-2xl">{{ nom_mois }}</h2>
+                    <div class="flex items-center gap-2 mt-2">
+                        <span class="w-8 h-px bg-premium-gold/60"></span>
+                        <p class="text-premium-gold text-xl font-bold tracking-widest drop-shadow-md">{{ year }}</p>
+                    </div>
+                </div>
+
+                <!-- Sélecteur Premium Custom -->
+                <form id="date-form"
+                    class="flex items-center gap-2 bg-white/10 backdrop-blur-xl p-2 px-4 rounded-2xl border border-white/20 shadow-2xl hover:bg-white/15 transition-all relative">
+                    <input type="hidden" name="month" id="month-input" value="{{ month }}">
+                    <input type="hidden" name="year" id="year-input" value="{{ year }}">
+
+                    <div class="flex items-center">
+                        <a href="{{ url_for('suivi', month=month-1 if month > 1 else 12, year=year if month > 1 else year-1) }}"
+                            class="w-10 h-10 flex items-center justify-center rounded-xl hover:bg-white/10 text-white/40 hover:text-white transition-all">
+                            <span class="text-xl">‹</span>
+                        </a>
+
+                        <div class="px-4 flex items-center gap-2">
+                            <!-- Custom Month Dropdown -->
+                            <div class="relative group" id="month-dropdown">
+                                <button type="button" onclick="toggleDropdown('month-list')"
+                                    class="bg-transparent text-white font-bold text-lg outline-none cursor-pointer hover:text-premium-gold transition-colors flex items-center gap-2">
+                                    {{ noms_mois[month-1] }}
+                                    <span
+                                        class="text-[10px] opacity-40 group-hover:opacity-100 transition-opacity">▼</span>
+                                </button>
+                                <div id="month-list" class="hidden absolute top-full left-0 mt-4 w-48 bg-white/95 backdrop-blur-2xl rounded-2xl shadow-2xl border border-white/20 py-2 z-[200] animate-fade-in overflow-hidden">
+                                    <div class="max-h-64 overflow-y-auto">
+                                        {% for m in range(1, 13) %}
+                                            <div onclick="selectMonth('{{ m }}', '{{ noms_mois[m-1] }}')"
+                                                class="px-4 py-2 text-sm text-earth hover:bg-forest hover:text-white cursor-pointer transition-colors {{ 'font-bold bg-forest/5' if m == month }}">
+                                                {{ noms_mois[m-1] }}
+                                            </div>
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                            </div>
+
+                            <span class="text-white/20">/</span>
+
+                            <!-- Custom Year Dropdown -->
+                            <div class="relative group" id="year-dropdown">
+                                <button type="button" onclick="toggleDropdown('year-list')"
+                                    class="bg-transparent text-white/60 font-medium text-lg outline-none cursor-pointer hover:text-white transition-colors flex items-center gap-2">
+                                    {{ year }}
+                                    <span
+                                        class="text-[10px] opacity-40 group-hover:opacity-100 transition-opacity">▼</span>
+                                </button>
+                                <div id="year-list" class="hidden absolute top-full left-0 mt-4 w-32 bg-white/95 backdrop-blur-2xl rounded-2xl shadow-2xl border border-white/20 py-2 z-[200] animate-fade-in">
+                                    {% for y in range(year - 3, year + 4) %}
+                                    <div onclick="selectYear('{{ y }}')"
+                                        class="px-4 py-2 text-sm text-earth hover:bg-forest hover:text-white cursor-pointer transition-colors {{ 'font-bold bg-forest/5' if y == year }}">
+                                        {{ y }}
+                                    </div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        </div>
+
+                        <a href="{{ url_for('suivi', month=month+1 if month < 12 else 1, year=year if month < 12 else year+1) }}"
+                            class="w-10 h-10 flex items-center justify-center rounded-xl hover:bg-white/10 text-white/40 hover:text-white transition-all">
+                            <span class="text-xl">›</span>
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- CSS pour les dropdowns -->
+        <style>
+            #month-list::-webkit-scrollbar {
+                width: 4px;
+            }
+
+            #month-list::-webkit-scrollbar-thumb {
+                background: rgba(0, 0, 0, 0.1);
+                border-radius: 10px;
+            }
+        </style>
+
+        <script>
+            function toggleDropdown(id) {
+                const list = document.getElementById(id);
+                const otherId = id === 'month-list' ? 'year-list' : 'month-list';
+                document.getElementById(otherId).classList.add('hidden');
+                list.classList.toggle('hidden');
+            }
+
+            function selectMonth(m, name) {
+                document.getElementById('month-input').value = m;
+                document.getElementById('date-form').submit();
+            }
+
+            function selectYear(y) {
+                document.getElementById('year-input').value = y;
+                document.getElementById('date-form').submit();
+            }
+
+            // Fermer si clic extérieur
+            window.addEventListener('click', function (e) {
+                if (!document.getElementById('date-form').contains(e.target)) {
+                    document.getElementById('month-list').classList.add('hidden');
+                    document.getElementById('year-list').classList.add('hidden');
+                }
+            });
+        </script>
+
+        <!-- CORPS DU CALENDRIER (La Grille Blanche) -->
+        <div class="bg-white m-2 mt-0 rounded-[2rem] p-4 md:p-8">
+            <!-- Bloc de légende (Guide de lecture) -->
+            <div id="tutorial-banner" class="organic-card bg-leaf/5 border-dashed border-leaf/30 p-6 mb-8">
+                <!-- Bouton de fermeture -->
+                <button onclick="closeTutorial()" class="absolute top-2 right-4 text-leaf hover:text-forest">×</button>
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div>
+                        <h4 class="font-bold text-forest flex items-center gap-2">
+                            <span class="animate-pulse">💡</span> Guide de lecture
+                        </h4>
+                        <p class="text-xs text-earth/70">Comprendre les indicateurs de votre planning</p>
+                    </div>
+
+                    <!-- Les Pastilles -->
+                    <div class="flex flex-wrap gap-4">
+                        <div class="flex items-center gap-2 bg-white px-3 py-2 rounded-full border border-sand">
+                            <div class="h-3 w-3 rounded-full bg-amber-400"></div>
+                            <span class="text-[10px] font-bold text-earth uppercase">Rendez-vous</span>
+                        </div>
+                        <div class="flex items-center gap-2 bg-white px-3 py-2 rounded-full border border-sand">
+                            <div class="h-3 w-5 rounded-full bg-forest"></div>
+                            <span class="text-[10px] font-bold text-earth uppercase">Factures (CA)</span>
+                        </div>
+                        <div class="flex items-center gap-2 bg-white px-3 py-2 rounded-full border border-sand">
+                            <div class="h-3 w-5 rounded-full bg-leaf"></div>
+                            <span class="text-[10px] font-bold text-earth uppercase">Devis (Prévu)</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-7 gap-2 md:gap-4">
+                <!-- Jours de la semaine -->
+                {% for jour in ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'] %}
+                <div
+                    class="text-center text-[10px] font-black text-sand uppercase tracking-widest pb-2 border-b border-sand/20">
+                    {{ jour }}</div>
+                {% endfor %}
+
+                <!-- Les jours du mois -->
+                {% for i in range(1, num_days + 1) %}
+                {% set date_test = "%04d-%02d-%02d"|format(year, month, i) %}
+                <div onclick="showDetails('{{ i }}', '{{ date_test }}')"
+                    class="group h-24 md:h-32 border border-sand/30 rounded-2xl p-2 hover:bg-cream/40 hover:border-leaf/50 transition-all cursor-pointer relative overflow-hidden">
+
+                    <span class="text-xs font-bold {{ 'text-forest' if planning[date_test] else 'text-sand' }}">{{ i
+                        }}</span>
+
+                    <!-- Indicateurs d'activité -->
+                    <div class="mt-2 space-y-1">
+                        {% if planning[date_test] %}
+                        {% for item in planning[date_test] %}
+                        <div class="h-1.5 w-full rounded-full {{ 'bg-amber-400' if item.is_rdv else ('bg-forest' if item.type == 'FACTURE' else 'bg-leaf') }}"
+                            title="{{ item.client }}"></div>
+                        {% endfor %}
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+</div>
+<!-- MODALE D'AJOUT DE RDV -->
+<div id="rdv-modal"
+    class="fixed inset-0 bg-earth/50 backdrop-blur-sm hidden z-[110] flex items-center justify-center p-4">
+    <div class="organic-card bg-white p-8 max-w-md w-full shadow-2xl">
+        <h2 class="text-2xl font-bold text-forest mb-6 italic">Programmer un RDV</h2>
+        <form action="/rdv" method="POST" class="space-y-4">
+            <input type="text" name="title" placeholder="Objet du RDV"
+                class="w-full bg-cream border border-sand p-3 rounded-xl outline-none" required>
+            <input type="text" name="client" placeholder="Nom du client"
+                class="w-full bg-cream border border-sand p-3 rounded-xl outline-none" required>
+            <div class="grid grid-cols-2 gap-4">
+                <input type="date" name="date" class="bg-cream border border-sand p-3 rounded-xl outline-none" required>
+                <input type="time" name="time" class="bg-cream border border-sand p-3 rounded-xl outline-none" required>
+            </div>
+            <select name="category" class="w-full bg-cream border border-sand p-3 rounded-xl outline-none">
+                <option value="Prospection">Prospection</option>
+                <option value="Chantier">Suivi Chantier</option>
+                <option value="Signature">Signature / Administratif</option>
+            </select>
+            <div class="flex gap-3 pt-4">
+                <button type="button" onclick="closeRdvModal()"
+                    class="flex-1 px-4 py-3 border border-sand rounded-xl font-bold text-earth">Annuler</button>
+                <button type="submit" class="flex-1 btn-forest py-3 rounded-xl font-bold shadow-lg">Enregistrer</button>
+            </div>
+        </form>
+    </div>
+</div>
+<!-- Script pour gérer les modales -->
+<script>
+    function openRdvModal() { document.getElementById('rdv-modal').classList.remove('hidden'); }
+    function closeRdvModal() { document.getElementById('rdv-modal').classList.add('hidden'); }
+
+    function closeTutorial() {
+        document.getElementById('tutorial-banner').classList.add('hidden');
+        // Optionnel : enregistrer dans le navigateur pour ne plus l'afficher
+        localStorage.setItem('guide_hidden', 'true');
+    }
+
+    // Au chargement, on vérifie si l'utilisateur l'a déjà fermé
+    document.addEventListener('DOMContentLoaded', function () {
+        if (localStorage.getItem('guide_hidden') === 'true') {
+            document.getElementById('tutorial-banner').classList.add('hidden');
+        }
+    });
+
+    // Fermer si clic à l'extérieur
+    window.onclick = function (event) {
+        let modal = document.getElementById('rdv-modal');
+        if (event.target == modal) closeRdvModal();
+    }
+</script>
+<!-- FENÊTRE MODALE (Détails au clic) -->
+<div id="modal" class="fixed inset-0 bg-earth/40 backdrop-blur-sm hidden z-50 flex items-center justify-center p-4">
+    <div class="organic-card bg-white p-8 max-w-sm w-full shadow-2xl transform transition-all">
+        <h3 id="modal-date" class="text-xl font-bold text-forest mb-4">Détails du jour</h3>
+        <div id="modal-content" class="space-y-4">
+            <!-- Rempli par JavaScript -->
+        </div>
+        <button onclick="closeModal()" class="mt-8 w-full btn-forest p-3 rounded-xl font-bold">Fermer</button>
+    </div>
+</div>
+
+<script>
+    // On passe les données du planning de Jinja (Python) à JavaScript
+    const planningData = JSON.parse('{{ planning | tojson | safe }}');
+
+    function showDetails(day, dateKey) {
+        const modal = document.getElementById('modal');
+        const content = document.getElementById('modal-content');
+        const dateTitle = document.getElementById('modal-date');
+
+        dateTitle.innerText = "Jour " + day;
+        content.innerHTML = ""; // On vide le contenu précédent
+
+        if (planningData[dateKey]) {
+            planningData[dateKey].forEach(item => {
+                if (item.is_rdv) {
+                    // Affichage spécifique pour un Rendez-vous
+                    content.innerHTML += `
+                        <div class="p-3 bg-leaf/10 rounded-xl border border-leaf/30">
+                            <p class="text-[10px] font-bold text-leaf uppercase">🕒 RDV - ${item.hour}</p>
+                            <p class="font-bold text-forest">${item.title}</p>
+                            <p class="text-xs text-earth italic">${item.client}</p>
+                        </div>
+                    `;
+                } else {
+                    // Affichage classique pour Devis/Facture
+                    content.innerHTML += `
+                        <div class="p-3 bg-cream rounded-xl border border-sand">
+                            <p class="text-[10px] font-bold text-sand uppercase">${item.type}</p>
+                            <p class="font-bold text-earth">${item.client}</p>
+                            <p class="text-forest font-bold">${item.amount} €</p>
+                        </div>
+                    `;
+                }
+            });
+        }
+
+        modal.classList.remove('hidden');
+    }
+
+    function closeModal() {
+        document.getElementById('modal').classList.add('hidden');
+    }
+    // Exemple de script rapide
+    document.querySelectorAll('select').forEach(select => {
+        select.addEventListener('change', () => {
+            const m = document.querySelector('select[name="month"]').value;
+            const y = document.querySelector('select[name="year"]').value;
+            window.location.href = `/suivi?month=${m}&year=${y}`;
+        });
+    });
+
+</script>
+{% endblock %}

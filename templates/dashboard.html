@@ -1,0 +1,204 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-10 gap-4">
+    <div>
+        <h1 class="text-4xl font-display font-bold text-earth">Dashboard</h1>
+        <p class="text-leaf font-medium mt-1">Résumé de votre performance financière.</p>
+    </div>
+    <div class="flex gap-3">
+        <a href="/create" class="btn-forest flex items-center gap-2">
+            <span>+</span> Nouveau Document
+        </a>
+    </div>
+</div>
+
+<!-- Key Metrics -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
+    <div class="organic-card p-6 shadow-premium border-l-4 border-l-forest">
+        <div class="flex justify-between items-start mb-4">
+            <p class="text-xs uppercase tracking-widest text-leaf font-bold">Chiffre d'Affaires</p>
+            <span class="text-xl">📈</span>
+        </div>
+        <h2 class="text-3xl font-bold text-forest">{{ "{:,.2f}".format(stats.ca) }} €</h2>
+        <p class="text-xs text-leaf mt-2">+12% par rapport au mois dernier</p>
+    </div>
+    
+    <div class="organic-card p-6 shadow-premium border-l-4 border-l-premium-gold">
+        <div class="flex justify-between items-start mb-4">
+            <p class="text-xs uppercase tracking-widest text-leaf font-bold">Bénéfice Net (Est.)</p>
+            <span class="text-xl">💰</span>
+        </div>
+        <h2 class="text-3xl font-bold text-earth">{{ "{:,.2f}".format(stats.profit) }} €</h2>
+        <p class="text-xs text-leaf mt-2">Après charges URSSAF (21.1%)</p>
+    </div>
+
+    <div class="organic-card p-6 shadow-premium border-l-4 border-l-leaf">
+        <div class="flex justify-between items-start mb-4">
+            <p class="text-xs uppercase tracking-widest text-leaf font-bold">Documents</p>
+            <span class="text-xl">📄</span>
+        </div>
+        <h2 class="text-3xl font-bold text-earth">{{ stats.count }}</h2>
+        <p class="text-xs text-leaf mt-2">{{ stats.unpaid or 0 }} en attente de paiement</p>
+    </div>
+</div>
+
+<!-- AI Insights & Activity -->
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-10">
+    <!-- Activity Chart -->
+    <div class="lg:col-span-2 organic-card p-8 shadow-premium">
+        <div class="flex justify-between items-center mb-6">
+            <h3 class="font-display font-bold text-earth text-xl">Activité Mensuelle</h3>
+            <select class="bg-cream border border-sand rounded-lg px-3 py-1 text-sm outline-none">
+                <option>2026</option>
+                <option>2025</option>
+            </select>
+        </div>
+        <div class="h-64 flex items-center justify-center bg-cream/30 rounded-xl border border-dashed border-sand">
+            <canvas id="activityChart"></canvas>
+        </div>
+    </div>
+
+    <!-- AI Insights -->
+    <div class="organic-card p-8 shadow-premium bg-premium-gold/5 border-premium-gold/20 flex flex-col">
+        <div class="flex items-center gap-2 mb-6">
+            <span class="text-xl">✨</span>
+            <h3 class="font-display font-bold text-earth text-xl">IA Insights</h3>
+        </div>
+        <div class="flex-1 overflow-y-auto">
+            {% if ai_advice %}
+                <div class="text-sm text-earth leading-relaxed whitespace-pre-line">
+                    {{ ai_advice }}
+                </div>
+            {% else %}
+                <div class="text-sm text-leaf italic">
+                    Connectez Gemini pour recevoir des conseils stratégiques sur votre activité.
+                </div>
+            {% endif %}
+        </div>
+        <div class="mt-6 pt-4 border-t border-premium-gold/20">
+            <a href="/rdv" class="text-xs font-bold text-forest hover:underline">Voir le planning complet →</a>
+        </div>
+    </div>
+</div>
+
+<div class="organic-card shadow-premium overflow-hidden">
+    <div class="p-6 border-b border-sand bg-white/50 flex justify-between items-center">
+        <h3 class="font-display font-bold text-earth text-xl">Documents Récents</h3>
+        <input type="text" placeholder="Rechercher..." class="bg-cream border border-sand rounded-xl px-4 py-2 text-sm outline-none focus:border-leaf w-64 transition-all">
+    </div>
+    <div class="overflow-x-auto">
+        <table class="w-full text-left">
+            <thead class="bg-cream/50 text-leaf text-xs uppercase font-bold">
+                <tr>
+                    <th class="p-5">Type</th>
+                    <th class="p-5">Client</th>
+                    <th class="p-5">Date</th>
+                    <th class="p-5">Statut</th>
+                    <th class="p-5 text-right">Montant</th>
+                    <th class="p-5 text-right">Actions</th>
+                </tr>
+            </thead>
+            <tbody class="text-earth">
+                {% for doc in docs %}
+                <tr class="border-b border-sand/10 hover:bg-cream/30 transition-all">
+                    <td class="p-5">
+                        <span class="px-3 py-1 rounded-full text-[10px] font-bold uppercase {{ 'bg-forest text-white' if doc.type == 'FACTURE' else 'bg-sand text-earth' }}">
+                            {{ doc.type }}
+                        </span>
+                    </td>
+                    <td class="p-5">
+                        <p class="font-bold text-forest">{{ doc.client_name }}</p>
+                        <p class="text-[10px] text-leaf">#{{ doc.id }}</p>
+                    </td>
+                    <td class="p-5 text-sm">{{ doc.date.strftime('%d/%m/%Y') }}</td>
+                    <td class="p-5">
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-leaf/20 text-forest">
+                            <span class="w-1.5 h-1.5 rounded-full bg-forest"></span>
+                            {{ doc.status or 'Payé' }}
+                        </span>
+                    </td>
+                    <td class="p-5 text-right font-bold">{{ "{:,.2f}".format(doc.amount) }} €</td>
+                    <td class="p-5 text-right">
+                        <div class="flex justify-end gap-2">
+                            <a href="/view_pdf/{{ doc.id }}" target="_blank" class="p-2 hover:bg-forest/10 rounded-lg transition-all" title="Voir">👁️</a>
+                            <button onclick="openEmailModal('{{ doc.id }}')" class="p-2 hover:bg-forest/10 rounded-lg transition-all" title="IA Email">🚀</button>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Modal for AI Email -->
+<div id="emailModal" class="hidden fixed inset-0 bg-earth/50 backdrop-blur-sm z-[100] flex items-center justify-center p-4">
+    <div class="organic-card w-full max-w-2xl p-8 shadow-2xl animate-fade-in">
+        <div class="flex justify-between items-center mb-6">
+            <h3 class="font-display font-bold text-earth text-2xl">Email Assistant IA</h3>
+            <button onclick="closeEmailModal()" class="text-leaf hover:text-earth text-xl">✕</button>
+        </div>
+        <div class="bg-cream/50 p-4 rounded-2xl mb-6">
+            <label class="block text-xs font-bold text-leaf uppercase mb-2">Message suggéré</label>
+            <textarea id="aiEmailBody" class="w-full h-80 bg-transparent border-none outline-none text-sm text-earth resize-none"></textarea>
+        </div>
+        <div class="flex gap-4">
+            <button onclick="closeEmailModal()" class="flex-1 px-6 py-4 border border-sand rounded-2xl font-bold hover:bg-sand/20 transition">Annuler</button>
+            <button class="flex-1 btn-forest py-4 shadow-lg text-lg">Envoyer maintenant</button>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    async function openEmailModal(docId) {
+        const modal = document.getElementById('emailModal');
+        const textarea = document.getElementById('aiEmailBody');
+        textarea.value = "L'IA prépare votre email personnalisé...";
+        modal.classList.remove('hidden');
+        
+        try {
+            const response = await fetch(`/ai/generate_email/${docId}`);
+            const data = await response.json();
+            textarea.value = data.body;
+        } catch (e) {
+            textarea.value = "Désolé, une erreur est survenue lors de la génération de l'email.";
+        }
+    }
+
+    function closeEmailModal() {
+        document.getElementById('emailModal').classList.add('hidden');
+    }
+
+    const ctx = document.getElementById('activityChart').getContext('2d');
+    new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: ['Jan', 'Fév', 'Mar', 'Avr', 'Mai', 'Juin'],
+            datasets: [{
+                label: 'Chiffre d\'Affaires (€)',
+                data: [1200, 1900, 1700, 2100, 2400, 2800],
+                borderColor: '#2D4F1E',
+                backgroundColor: 'rgba(45, 79, 30, 0.1)',
+                fill: true,
+                tension: 0.4,
+                borderWidth: 3,
+                pointRadius: 4,
+                pointBackgroundColor: '#2D4F1E'
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false }
+            },
+            scales: {
+                y: { beginAtZero: true, grid: { display: false } },
+                x: { grid: { display: false } }
+            }
+        }
+    });
+</script>
+{% endblock %}
+
